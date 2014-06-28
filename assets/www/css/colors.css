@@ -1,0 +1,70 @@
+body {
+	background-color:#000000;
+}
+
+body, html {
+	font-family: "Droid", sans-serif;
+	font-size: 12pt;
+	overflow:visible;
+	margin:0;
+	padding:0;
+}
+
+.main {
+	margin-top:15px;
+}
+
+
+#colorboard {
+	height:50px;
+	width:100%;
+	background-image:none;
+	background-color:#FF0000;
+}
+
+#intro {
+	font-size:13pt;
+	color:#FFFFFF;
+	margin:8px;
+	text-align:center;
+}
+
+.pulsanti {
+	text-align:center;
+	width:100px;
+	height:50px;
+}
+
+#down {
+	position:relative;
+	float:none;
+	margin-left:auto;
+	margin-right:auto;
+	display:block;
+	left:0;
+	margin-top:10px;
+}
+
+#right {
+	position:relative;
+	float:none;
+	display:block;
+	margin-left:auto;
+	margin-top:-50px;
+}
+
+#up {
+	position:relative;
+	float:none;
+	margin-left:auto;
+	margin-right:auto;
+	display:block;
+}
+
+#left {
+	position:relative;
+	float:none;
+	display:block;
+	margin-top:10px;
+}
+
