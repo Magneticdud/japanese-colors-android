@@ -1,1 +1,31 @@
-bin
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.iml
+
+# Android
+android/local.properties
+android/.gradle/
+android/captures/
+android/key.jks
+android/key.properties
+
+# Web
+lib/generated_plugin_registrant.dart
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Symbols (APK obfuscation output, don't commit)
+symbols/
