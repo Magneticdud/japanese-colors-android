@@ -39,7 +39,7 @@ class GameScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               children: [
-                ColorBoard(color: currentColor.color),
+                ColorBoard(entry: currentColor),
                 const SizedBox(height: 24),
                 Expanded(
                   child: Padding(

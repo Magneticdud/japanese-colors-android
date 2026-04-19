@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import '../models/color_entry.dart';
 import '../theme/app_theme.dart';
 
 class ColorBoard extends StatelessWidget {
-  final Color color;
+  final ColorEntry entry;
 
-  const ColorBoard({super.key, required this.color});
+  const ColorBoard({super.key, required this.entry});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +18,8 @@ class ColorBoard extends StatelessWidget {
         aspectRatio: kColorBoardAspectRatio,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: color,
+            color: entry.isMetallic ? null : entry.color,
+            gradient: entry.metallicGradient,
             borderRadius: BorderRadius.circular(kColorBoardRadius),
             border: Border.all(color: borderColor),
           ),

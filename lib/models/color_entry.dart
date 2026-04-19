@@ -5,17 +5,36 @@ class ColorEntry {
   final String romaji;
   final String reading; // hiragana for native words, katakana for loanwords
   final String kanji;   // kanji, or katakana if no kanji form exists
+  final bool isMetallic;
 
   const ColorEntry({
     required this.hex,
     required this.romaji,
     required this.reading,
     required this.kanji,
+    this.isMetallic = false,
   });
 
   Color get color {
     final clean = hex.replaceFirst('#', '');
     return Color(int.parse('FF$clean', radix: 16));
+  }
+
+  LinearGradient? get metallicGradient {
+    if (!isMetallic) return null;
+    final base = color;
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color.lerp(base, Colors.black, 0.30)!,
+        Color.lerp(base, Colors.white, 0.55)!,
+        Color.lerp(base, Colors.black, 0.15)!,
+        Color.lerp(base, Colors.white, 0.40)!,
+        Color.lerp(base, Colors.black, 0.30)!,
+      ],
+      stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+    );
   }
 }
 
@@ -34,17 +53,10 @@ const List<ColorEntry> kColorsData = [
   ColorEntry(hex: '#808080', romaji: 'Haiiro',      reading: 'はいいろ',     kanji: '灰色'),
   ColorEntry(hex: '#8B4513', romaji: 'Chairoi',     reading: 'ちゃいろい',   kanji: '茶色い'),
   ColorEntry(hex: '#FFFFFF', romaji: 'Shiroi',      reading: 'しろい',       kanji: '白い'),
-  // ── New 12 ────────────────────────────────────────────────────────────────
-  ColorEntry(hex: '#FFD700', romaji: "Kin'iro",     reading: 'きんいろ',     kanji: '金色'),
-  ColorEntry(hex: '#A8A9AD', romaji: 'Giniro',      reading: 'ぎんいろ',     kanji: '銀色'),
-  ColorEntry(hex: '#1C2951', romaji: 'Koniro',      reading: 'こんいろ',     kanji: '紺色'),
-  ColorEntry(hex: '#DC143C', romaji: 'Shinku',      reading: 'しんく',       kanji: '深紅'),
-  ColorEntry(hex: '#2B4C9B', romaji: 'Aiiro',       reading: 'あいいろ',     kanji: '藍色'),
-  ColorEntry(hex: '#87CEEB', romaji: 'Sorairo',     reading: 'そらいろ',     kanji: '空色'),
+  // ── New 5 ─────────────────────────────────────────────────────────────────
+  ColorEntry(hex: '#FFD700', romaji: "Kin'iro",     reading: 'きんいろ',     kanji: '金色', isMetallic: true),
+  ColorEntry(hex: '#A8A9AD', romaji: 'Giniro',      reading: 'ぎんいろ',     kanji: '銀色', isMetallic: true),
   ColorEntry(hex: '#9ACD32', romaji: 'Kimidori',    reading: 'きみどり',     kanji: '黄緑'),
   ColorEntry(hex: '#008B8B', romaji: 'Aomidori',    reading: 'あおみどり',   kanji: '青緑'),
-  ColorEntry(hex: '#E91E8C', romaji: 'Mazenta',     reading: 'マゼンタ',     kanji: 'マゼンタ'),
-  ColorEntry(hex: '#40E0D0', romaji: 'Taakoizu',    reading: 'ターコイズ',   kanji: 'ターコイズ'),
   ColorEntry(hex: '#967BB6', romaji: 'Usumurasaki', reading: 'うすむらさき', kanji: '薄紫'),
-  ColorEntry(hex: '#E34234', romaji: 'Shuiro',      reading: 'しゅいろ',     kanji: '朱色'),
 ];
