@@ -1,0 +1,217 @@
+package it.dandandin.japanesecolors.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import it.dandandin.japanesecolors.data.ColorEntry
+import it.dandandin.japanesecolors.data.GameMode
+import it.dandandin.japanesecolors.data.colorsData
+import it.dandandin.japanesecolors.data.metallicBrush
+import it.dandandin.japanesecolors.data.toColor
+import it.dandandin.japanesecolors.ui.GameState
+import it.dandandin.japanesecolors.ui.GameViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GameScreen(navController: NavController, viewModel: GameViewModel) {
+    val state by viewModel.state.collectAsState()
+    val currentColor = colorsData[state.currentColorIndex]
+
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                navigationIcon = {
+                    IconButton(onClick = {
+                        navController.navigate("home") {
+                            popUpTo("home") { inclusive = true }
+                        }
+                    }) {
+                        Icon(Icons.Outlined.Home, contentDescription = "Home")
+                    }
+                },
+                title = {
+                    Text(
+                        text = if (state.streak > 0) "${state.streak} ×" else "—",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                actions = {
+                    IconButton(onClick = { navController.navigate("howto") }) {
+                        Icon(Icons.Outlined.HelpOutline, contentDescription = "Help")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+                ColorBoard(entry = currentColor)
+            }
+            Spacer(Modifier.height(24.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                state.choices.forEachIndexed { i, colorIndex ->
+                    if (i > 0) Spacer(Modifier.height(8.dp))
+                    AnswerButton(
+                        entry = colorsData[colorIndex],
+                        mode = state.mode,
+                        isCorrectChoice = buttonIsCorrectChoice(state, i),
+                        enabled = !state.isAnimating,
+                        onClick = { viewModel.checkAnswer(i) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            ModeChips(
+                current = state.mode,
+                onSelect = viewModel::setMode,
+                modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+            )
+        }
+    }
+}
+
+private fun buttonIsCorrectChoice(state: GameState, i: Int): Boolean? {
+    if (state.lastAnsweredCorrect == null) return null
+    return if (state.choices[i] == state.currentColorIndex) true else null
+}
+
+@Composable
+fun ColorBoard(entry: ColorEntry) {
+    val isDark = isSystemInDarkTheme()
+    val borderColor = if (isDark) Color(0x1AFFFFFF) else Color(0x1A000000)
+    val brush = entry.metallicBrush()
+    val shape = RoundedCornerShape(16.dp)
+
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .aspectRatio(3f / 2f)
+            .clip(shape)
+            .then(
+                if (brush != null) Modifier.background(brush)
+                else Modifier.background(entry.toColor())
+            )
+            .border(1.dp, borderColor, shape),
+    )
+}
+
+@Composable
+fun AnswerButton(
+    entry: ColorEntry,
+    mode: GameMode,
+    isCorrectChoice: Boolean?,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = if (isCorrectChoice == true) {
+        ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    } else {
+        ButtonDefaults.filledTonalButtonColors()
+    }
+
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = colors,
+        contentPadding = PaddingValues(vertical = 18.dp),
+    ) {
+        val text = when (mode) {
+            GameMode.Romaji    -> entry.romaji
+            GameMode.Hiragana  -> entry.reading
+            GameMode.Katakana  -> entry.reading
+            GameMode.Kanji     -> entry.kanji
+        }
+        val fontSize = when (mode) {
+            GameMode.Romaji                       -> 18.sp
+            GameMode.Hiragana, GameMode.Katakana  -> 20.sp
+            GameMode.Kanji                        -> 22.sp
+        }
+        Text(
+            text = text,
+            fontSize = fontSize,
+            fontWeight = if (mode == GameMode.Kanji) FontWeight.SemiBold else FontWeight.Medium,
+            lineHeight = fontSize * 1.4f,
+        )
+    }
+}
+
+@Composable
+fun ModeChips(
+    current: GameMode,
+    onSelect: (GameMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        GameMode.entries.forEach { mode ->
+            FilterChip(
+                selected = mode == current,
+                onClick = { onSelect(mode) },
+                label = { Text(mode.label) },
+            )
+        }
+    }
+}
