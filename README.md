@@ -1,20 +1,48 @@
-# japanese_colors
+# Japanese Colors
 
-A new Flutter project.
+A quiz app that teaches Japanese color words — their romaji, hiragana/katakana, and kanji.
+Tap the correct Japanese word for the color shown. Build a streak. Learn 25 colors.
 
-## Getting Started
+## Status
 
-This project is a starting point for a Flutter application.
+Work in progress. Flutter revamp of a [2014 Cordova app](../../tree/legacy).
 
-A few resources to get you started if this is your first Flutter project:
+## Tech stack
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter 3.x
+- Riverpod (state management)
+- Hive (local persistence)
+- go_router (navigation)
+- Noto Sans JP (bundled, offline)
+- Material Design 3
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Targets
+
+| Platform | Status |
+|----------|--------|
+| Android | primary target |
+| Web | same codebase (`flutter build web`) |
+| iOS | future |
+
+APK target: < 5 MB (arm64, `--split-per-abi --obfuscate`)
+
+## Colors
+
+25 Japanese colors, from basic (赤い Akai, 青i Aoi) to traditional (朱色 Shuiro, 藍色 Aiiro).
+
+## Build
+
+```bash
+# Android
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=symbols/
+
+# Web
+flutter build web --release --web-renderer html
+```
+
+## Project files
+
+- `store-assets/` — Play Store icons, screenshots, and banner
 
 ## License
 
