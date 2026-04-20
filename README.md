@@ -1,20 +1,75 @@
-# japanese_colors
+# Japanese Colors
 
-A new Flutter project.
+Android quiz app: a colored rectangle appears, tap the Japanese name that matches. Build a streak.
 
-## Getting Started
+## Tech stack
 
-This project is a starting point for a Flutter application.
+| | |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose + Material 3 |
+| State | ViewModel + StateFlow |
+| Navigation | Navigation Compose |
+| Persistence | DataStore Preferences |
+| Theme | Material You (dynamic colors on Android 12+) |
+| Min SDK | 23 (Android 6) |
+| Target SDK | 36 |
 
-A few resources to get you started if this is your first Flutter project:
+## Architecture
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```
+it.dandandin.colors/
+├── MainActivity.kt              ← NavHost + DataStore setup
+├── data/
+│   ├── ColorData.kt             ← ColorEntry model + 18 colors + toColor() + metallicBrush()
+│   └── GameMode.kt              ← enum: Romaji / Hiragana / Katakana / Kanji
+└── ui/
+    ├── GameViewModel.kt         ← StateFlow game state + DataStore persistence
+    ├── theme/Theme.kt           ← JapaneseColorsTheme (Material You)
+    └── screens/
+        ├── HomeScreen.kt
+        ├── GameScreen.kt        ← ColorBoard + AnswerButton + ModeChips
+        └── HowToScreen.kt
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Game logic
+
+- 18 colors in the dataset (13 base + 5 additional)
+- Each round: pick a color avoiding the last 4 shown, generate 4 answer choices
+- Correct tap: streak +1, advance after 250ms
+- Wrong tap: streak resets to 0, correct answer highlighted for 500ms, then advance
+- Streak and mode persist across sessions via DataStore
+
+## Colors dataset
+
+18 colors in 4 difficulty clusters:
+
+| Romaji | Reading | Kanji | Hex |
+|--------|---------|-------|-----|
+| Akai | あかい | 赤い | #FF0000 |
+| Midori | みどり | 緑 | #008000 |
+| Pinku | ピンク | ピンク | #FF1493 |
+| Aoi | あおい | 青い | #0000FF |
+| Kiiroi | きいろい | 黄色い | #FFFF00 |
+| Momoiro | ももいろ | 桃色 | #FFDAB9 |
+| Orenji | オレンジ | オレンジ | #FFA500 |
+| Mizuiro | みずいろ | 水色 | #6495ED |
+| Kuroi | くろい | 黒い | #000000 |
+| Murasaki | むらさき | 紫 | #8A2BE2 |
+| Haiiro | はいいろ | 灰色 | #808080 |
+| Chairoi | ちゃいろい | 茶色い | #8B4513 |
+| Shiroi | しろい | 白い | #FFFFFF |
+| Kin'iro ✦ | きんいろ | 金色 | #FFD700 |
+| Giniro ✦ | ぎんいろ | 銀色 | #A8A9AD |
+| Kimidori | きみどり | 黄緑 | #9ACD32 |
+| Aomidori | あおみどり | 青緑 | #008B8B |
+| Usumurasaki | うすむらさき | 薄紫 | #967BB6 |
+
+✦ Metallic gradient effect (diagonal shimmer)
+
+## Build
+
+Open in Android Studio and run. Requires Android Studio Meerkat or later (uses AGP 9.1.1 + Gradle 9.3.1).
 
 ## License
 
