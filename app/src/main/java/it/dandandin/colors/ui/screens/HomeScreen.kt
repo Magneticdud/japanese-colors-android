@@ -15,8 +15,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import it.dandandin.colors.R
 
 @Composable
 fun HomeScreen(navController: NavController) {
@@ -34,7 +36,7 @@ fun HomeScreen(navController: NavController) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Japanese Colors",
+                    text = stringResource(R.string.home_subtitle),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -43,11 +45,11 @@ fun HomeScreen(navController: NavController) {
                     onClick = { navController.navigate("game") },
                     contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                 ) {
-                    Text("Start")
+                    Text(stringResource(R.string.home_start))
                 }
                 Spacer(Modifier.height(16.dp))
                 TextButton(onClick = { navController.navigate("howto") }) {
-                    Text("How to play?")
+                    Text(stringResource(R.string.home_how_to_play))
                 }
             }
         }

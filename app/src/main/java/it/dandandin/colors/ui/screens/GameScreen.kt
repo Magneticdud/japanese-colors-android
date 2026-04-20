@@ -34,6 +34,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import it.dandandin.colors.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -54,6 +58,7 @@ import it.dandandin.colors.ui.GameViewModel
 fun GameScreen(navController: NavController, viewModel: GameViewModel) {
     val state by viewModel.state.collectAsState()
     val currentColor = colorsData[state.currentColorIndex]
+    val haptic = LocalHapticFeedback.current
 
     Scaffold(
         topBar = {
@@ -64,7 +69,7 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                             popUpTo("home") { inclusive = true }
                         }
                     }) {
-                        Icon(Icons.Outlined.Home, contentDescription = "Home")
+                        Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.cd_home))
                     }
                 },
                 title = {
@@ -76,7 +81,7 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                 },
                 actions = {
                     IconButton(onClick = { navController.navigate("howto") }) {
-                        Icon(Icons.Outlined.HelpOutline, contentDescription = "Help")
+                        Icon(Icons.Outlined.HelpOutline, contentDescription = stringResource(R.string.cd_help))
                     }
                 },
             )
@@ -113,7 +118,14 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                         mode = state.mode,
                         isCorrectChoice = buttonIsCorrectChoice(state, i),
                         enabled = !state.isAnimating,
-                        onClick = { viewModel.checkAnswer(i) },
+                        onClick = {
+                            val isCorrect = state.choices[i] == state.currentColorIndex
+                            haptic.performHapticFeedback(
+                                if (isCorrect) HapticFeedbackType.TextHandleMove
+                                else HapticFeedbackType.LongPress
+                            )
+                            viewModel.checkAnswer(i)
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }

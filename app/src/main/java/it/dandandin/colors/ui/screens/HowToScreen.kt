@@ -16,8 +16,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import it.dandandin.colors.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,10 +33,10 @@ fun HowToScreen(navController: NavController) {
                             popUpTo("home") { inclusive = true }
                         }
                     }) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
-                title = { Text("How to play") },
+                title = { Text(stringResource(R.string.howto_title)) },
             )
         },
     ) { padding ->
@@ -42,30 +44,23 @@ fun HowToScreen(navController: NavController) {
             item {
                 Column(modifier = Modifier.padding(24.dp)) {
                     HowToSection(
-                        title = "The quiz",
-                        body = "A colored rectangle appears on screen. " +
-                                "Tap the Japanese word that matches the color shown. " +
-                                "Build a streak by answering correctly.",
+                        title = stringResource(R.string.howto_quiz_title),
+                        body = stringResource(R.string.howto_quiz_body),
                     )
                     Spacer(Modifier.height(24.dp))
                     HowToSection(
-                        title = "Modes",
-                        body = "Switch between Romaji (Latin letters), " +
-                                "Hiragana, Katakana, and Kanji using the chips at the bottom. " +
-                                "Start with Romaji if you're new to Japanese.",
+                        title = stringResource(R.string.howto_modes_title),
+                        body = stringResource(R.string.howto_modes_body),
                     )
                     Spacer(Modifier.height(24.dp))
                     HowToSection(
-                        title = "Wrong answers",
-                        body = "If you tap the wrong button, the correct answer " +
-                                "is highlighted so you can learn from it.",
+                        title = stringResource(R.string.howto_wrong_title),
+                        body = stringResource(R.string.howto_wrong_body),
                     )
                     Spacer(Modifier.height(24.dp))
                     HowToSection(
-                        title = "Colors",
-                        body = "18 Japanese colors — from everyday words like " +
-                                "赤い (Akai, red) and 青い (Aoi, blue) to " +
-                                "金色 (Kin'iro, gold) and 銀色 (Giniro, silver).",
+                        title = stringResource(R.string.howto_colors_title),
+                        body = stringResource(R.string.howto_colors_body),
                     )
                 }
             }

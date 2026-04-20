@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Japanese Colors</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Colori giapponesi</string>
+    <string name="home_start">Inizia</string>
+    <string name="home_how_to_play">Come si gioca?</string>
+
+    <!-- How to play -->
+    <string name="howto_title">Come si gioca</string>
+    <string name="howto_quiz_title">Il quiz</string>
+    <string name="howto_quiz_body">Un rettangolo colorato appare sullo schermo. Tocca la parola giapponese che corrisponde al colore mostrato. Accumula una serie rispondendo correttamente.</string>
+    <string name="howto_modes_title">Modalità</string>
+    <string name="howto_modes_body">Passa tra Romaji (lettere latine), Hiragana, Katakana e Kanji usando i chip in basso. Inizia con il Romaji se non conosci il giapponese.</string>
+    <string name="howto_wrong_title">Risposte sbagliate</string>
+    <string name="howto_wrong_body">Se tocchi il pulsante sbagliato, la risposta corretta viene evidenziata così puoi imparare dall\'errore.</string>
+    <string name="howto_colors_title">Colori</string>
+    <string name="howto_colors_body">18 colori giapponesi — dalle parole di uso comune come 赤い (Akai, rosso) e 青い (Aoi, blu) a 金色 (Kin\'iro, oro) e 銀色 (Giniro, argento).</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_back">Indietro</string>
+    <string name="cd_home">Home</string>
+    <string name="cd_help">Aiuto</string>
+</resources>
