@@ -69,7 +69,7 @@ it.dandandin.colors/
 
 ## Build
 
-Open in Android Studio and run. Requires Android Studio Meerkat or later (uses AGP 9.1.1 + Gradle 9.3.1).
+Open in Android Studio and run. Uses AGP 9.5.1 + Gradle 9.6.0.
 
 ## License
 
