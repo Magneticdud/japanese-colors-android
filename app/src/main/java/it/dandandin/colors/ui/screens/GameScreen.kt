@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -81,7 +81,7 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                 },
                 actions = {
                     IconButton(onClick = { navController.navigate("howto") }) {
-                        Icon(Icons.Outlined.HelpOutline, contentDescription = stringResource(R.string.cd_help))
+                        Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = stringResource(R.string.cd_help))
                     }
                 },
             )
@@ -179,6 +179,8 @@ fun AnswerButton(
         ButtonDefaults.filledTonalButtonColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            disabledContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     } else {
         ButtonDefaults.filledTonalButtonColors()
