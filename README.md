@@ -36,8 +36,8 @@ it.dandandin.colors/
 
 - 18 colors in the dataset (13 base + 5 additional)
 - Each round: pick a color avoiding the last 4 shown, generate 4 answer choices
-- Correct tap: streak +1, advance after 250ms
-- Wrong tap: streak resets to 0, correct answer highlighted for 500ms, then advance
+- Correct tap: streak +1, correct answer marked with a green check for 450 ms
+- Wrong tap: streak resets to 0, selected answer marked with a red cross and correct answer marked with a green check for 1 second
 - Streak and mode persist across sessions via DataStore
 
 ## Colors dataset

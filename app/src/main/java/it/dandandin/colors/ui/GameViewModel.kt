@@ -28,8 +28,7 @@ data class GameState(
     val streak: Int,
     val mode: GameMode,
     val recentHistory: List<Int>,
-    val isAnimating: Boolean,
-    val lastAnsweredCorrect: Boolean?,
+    val selectedChoiceIndex: Int?,
 ) {
     companion object {
         fun initial() = GameState(
@@ -38,8 +37,7 @@ data class GameState(
             streak = 0,
             mode = GameMode.Romaji,
             recentHistory = emptyList(),
-            isAnimating = false,
-            lastAnsweredCorrect = null,
+            selectedChoiceIndex = null,
         )
     }
 }
@@ -72,22 +70,22 @@ class GameViewModel(private val dataStore: DataStore<Preferences>) : ViewModel()
                 currentColorIndex = colorIndex,
                 choices = choices,
                 recentHistory = newHistory,
-                isAnimating = false,
-                lastAnsweredCorrect = null,
+                selectedChoiceIndex = null,
             )
         }
     }
 
     fun checkAnswer(choiceIndex: Int) {
-        if (_state.value.isAnimating) return
         val st = _state.value
+        if (st.selectedChoiceIndex != null) return
         val isCorrect = st.choices[choiceIndex] == st.currentColorIndex
         val newStreak = if (isCorrect) st.streak + 1 else 0
-        _state.update { it.copy(streak = newStreak, isAnimating = true, lastAnsweredCorrect = isCorrect) }
+        val answeredState = st.copy(streak = newStreak, selectedChoiceIndex = choiceIndex)
+        _state.value = answeredState
         viewModelScope.launch {
-            dataStore.edit { it[STREAK_KEY] = newStreak }
-            delay(if (isCorrect) 250L else 500L)
-            nextRound()
+            launch { dataStore.edit { it[STREAK_KEY] = newStreak } }
+            delay(if (isCorrect) 450L else 1_000L)
+            if (_state.value === answeredState) nextRound()
         }
     }
 

@@ -14,11 +14,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -45,6 +49,10 @@ import it.dandandin.colors.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,7 +62,6 @@ import it.dandandin.colors.data.GameMode
 import it.dandandin.colors.data.colorsData
 import it.dandandin.colors.data.metallicBrush
 import it.dandandin.colors.data.toColor
-import it.dandandin.colors.ui.GameState
 import it.dandandin.colors.ui.GameViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,6 +69,15 @@ import it.dandandin.colors.ui.GameViewModel
 fun GameScreen(navController: NavController, viewModel: GameViewModel) {
     val state by viewModel.state.collectAsState()
     val currentColor = colorsData[state.currentColorIndex]
+    val selectedChoiceIndex = state.selectedChoiceIndex
+    val feedbackAnnouncement = selectedChoiceIndex?.let {
+        val message = if (state.choices[it] == state.currentColorIndex) {
+            R.string.quiz_correct_answer
+        } else {
+            R.string.quiz_wrong_answer
+        }
+        stringResource(message, state.mode.answerLabel(currentColor))
+    }
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val audioPlayer = remember(context) { ColorAudioPlayer(context) }
@@ -107,7 +123,11 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                 modifier = Modifier
                     .widthIn(max = 480.dp)
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .semantics {
+                        liveRegion = LiveRegionMode.Polite
+                        if (feedbackAnnouncement != null) contentDescription = feedbackAnnouncement
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 ColorBoard(entry = currentColor)
@@ -122,11 +142,17 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 state.choices.forEachIndexed { i, colorIndex ->
+                    val feedback = when {
+                        selectedChoiceIndex == null -> null
+                        colorIndex == state.currentColorIndex -> AnswerFeedback.Correct
+                        i == selectedChoiceIndex -> AnswerFeedback.Incorrect
+                        else -> null
+                    }
                     AnswerButton(
                         entry = colorsData[colorIndex],
                         mode = state.mode,
-                        isCorrectChoice = buttonIsCorrectChoice(state, i),
-                        enabled = !state.isAnimating,
+                        feedback = feedback,
+                        enabled = selectedChoiceIndex == null,
                         onClick = {
                             audioPlayer.play(colorsData[colorIndex].audioRes)
                             val isCorrect = state.choices[i] == state.currentColorIndex
@@ -150,9 +176,15 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
     }
 }
 
-private fun buttonIsCorrectChoice(state: GameState, i: Int): Boolean? {
-    if (state.lastAnsweredCorrect == null) return null
-    return if (state.choices[i] == state.currentColorIndex) true else null
+private enum class AnswerFeedback {
+    Correct,
+    Incorrect,
+}
+
+private fun GameMode.answerLabel(entry: ColorEntry): String = when (this) {
+    GameMode.Romaji -> entry.romaji
+    GameMode.Hiragana, GameMode.Katakana -> entry.reading
+    GameMode.Kanji -> entry.kanji
 }
 
 @Composable
@@ -177,23 +209,27 @@ fun ColorBoard(entry: ColorEntry) {
 }
 
 @Composable
-fun AnswerButton(
+private fun AnswerButton(
     entry: ColorEntry,
     mode: GameMode,
-    isCorrectChoice: Boolean?,
+    feedback: AnswerFeedback?,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = if (isCorrectChoice == true) {
-        ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            disabledContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            disabledContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    val colors = when (feedback) {
+        AnswerFeedback.Correct -> {
+            val isDark = isSystemInDarkTheme()
+            ButtonDefaults.filledTonalButtonColors(
+                disabledContainerColor = if (isDark) Color(0xFF9CE2AD) else Color(0xFF186A3B),
+                disabledContentColor = if (isDark) Color(0xFF082D16) else Color.White,
+            )
+        }
+        AnswerFeedback.Incorrect -> ButtonDefaults.filledTonalButtonColors(
+            disabledContainerColor = MaterialTheme.colorScheme.error,
+            disabledContentColor = MaterialTheme.colorScheme.onError,
         )
-    } else {
-        ButtonDefaults.filledTonalButtonColors()
+        null -> ButtonDefaults.filledTonalButtonColors()
     }
 
     FilledTonalButton(
@@ -203,23 +239,25 @@ fun AnswerButton(
         shape = RoundedCornerShape(12.dp),
         colors = colors,
     ) {
-        val text = when (mode) {
-            GameMode.Romaji   -> entry.romaji
-            GameMode.Hiragana -> entry.reading
-            GameMode.Katakana -> entry.reading
-            GameMode.Kanji    -> entry.kanji
-        }
         val fontSize = when (mode) {
             GameMode.Romaji                      -> 18.sp
             GameMode.Hiragana, GameMode.Katakana -> 20.sp
             GameMode.Kanji                       -> 22.sp
         }
         Text(
-            text = text,
+            text = mode.answerLabel(entry),
             fontSize = fontSize,
             fontWeight = if (mode == GameMode.Kanji) FontWeight.SemiBold else FontWeight.Medium,
             lineHeight = fontSize * 1.4f,
         )
+        if (feedback != null) {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = if (feedback == AnswerFeedback.Correct) Icons.Outlined.Check else Icons.Outlined.Close,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+            )
+        }
     }
 }
 

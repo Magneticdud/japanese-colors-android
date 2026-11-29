@@ -6,6 +6,10 @@
     <string name="home_start">Inizia</string>
     <string name="home_how_to_play">Come si gioca?</string>
 
+    <!-- Quiz feedback -->
+    <string name="quiz_correct_answer">Risposta esatta. %1$s.</string>
+    <string name="quiz_wrong_answer">Risposta sbagliata. La risposta corretta è %1$s.</string>
+
     <!-- How to play -->
     <string name="howto_title">Come si gioca</string>
     <string name="howto_quiz_title">Il quiz</string>
