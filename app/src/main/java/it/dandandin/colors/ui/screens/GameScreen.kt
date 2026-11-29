@@ -30,12 +30,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import android.media.MediaPlayer
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import it.dandandin.colors.R
 import androidx.compose.ui.Modifier
@@ -59,6 +63,11 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
     val state by viewModel.state.collectAsState()
     val currentColor = colorsData[state.currentColorIndex]
     val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val audioPlayer = remember(context) { ColorAudioPlayer(context) }
+    DisposableEffect(audioPlayer) {
+        onDispose { audioPlayer.release() }
+    }
 
     Scaffold(
         topBar = {
@@ -119,6 +128,7 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                         isCorrectChoice = buttonIsCorrectChoice(state, i),
                         enabled = !state.isAnimating,
                         onClick = {
+                            audioPlayer.play(colorsData[colorIndex].audioRes)
                             val isCorrect = state.choices[i] == state.currentColorIndex
                             haptic.performHapticFeedback(
                                 if (isCorrect) HapticFeedbackType.TextHandleMove
@@ -232,5 +242,22 @@ fun ModeChips(
                 label = { Text(mode.label) },
             )
         }
+    }
+}
+
+private class ColorAudioPlayer(private val context: android.content.Context) {
+    private var player: MediaPlayer? = null
+
+    fun play(audioRes: Int) {
+        release()
+        player = MediaPlayer.create(context, audioRes)?.apply {
+            setOnCompletionListener { release() }
+            start()
+        }
+    }
+
+    fun release() {
+        player?.release()
+        player = null
     }
 }
