@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import it.dandandin.colors.ui.icons.HelpOutlineIcon
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
@@ -106,7 +106,7 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                 },
                 actions = {
                     IconButton(onClick = { navController.navigate("howto") }) {
-                        Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = stringResource(R.string.cd_help))
+                        Icon(HelpOutlineIcon, contentDescription = stringResource(R.string.cd_help))
                     }
                 },
             )

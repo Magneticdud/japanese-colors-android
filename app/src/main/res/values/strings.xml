@@ -19,7 +19,7 @@
     <string name="howto_wrong_title">Wrong answers</string>
     <string name="howto_wrong_body">If you tap the wrong button, the correct answer is highlighted so you can learn from it.</string>
     <string name="howto_colors_title">Colors</string>
-    <string name="howto_colors_body">18 Japanese colors — from everyday words like 赤い (Akai, red) and 青い (Aoi, blue) to 金色 (Kin\'iro, gold) and 銀色 (Giniro, silver).</string>
+    <string name="howto_colors_body">In this app you will learn 18 Japanese colors from everyday ones like 赤い (Akai, red) and 青い (Aoi, blue) to 金色 (Kin\'iro, gold) and 銀色 (Giniro, silver).</string>
 
     <!-- Content descriptions -->
     <string name="cd_back">Back</string>
