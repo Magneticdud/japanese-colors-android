@@ -6,10 +6,13 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,7 +37,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import android.media.MediaPlayer
+import android.media.AudioAttributes
+import android.media.SoundPool
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
@@ -112,33 +116,20 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(top = 4.dp, bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        val colorBoard: @Composable (Modifier) -> Unit = { modifier ->
             Box(
-                modifier = Modifier
-                    .widthIn(max = 480.dp)
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .semantics {
-                        liveRegion = LiveRegionMode.Polite
-                        if (feedbackAnnouncement != null) contentDescription = feedbackAnnouncement
-                    },
+                modifier = modifier.semantics {
+                    liveRegion = LiveRegionMode.Polite
+                    if (feedbackAnnouncement != null) contentDescription = feedbackAnnouncement
+                },
                 contentAlignment = Alignment.Center,
             ) {
                 ColorBoard(entry = currentColor)
             }
-            Spacer(Modifier.height(16.dp))
+        }
+        val answers: @Composable (Modifier) -> Unit = { modifier ->
             Column(
-                modifier = Modifier
-                    .weight(1.5f)
-                    .widthIn(max = 480.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier = modifier.padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 state.choices.forEachIndexed { i, colorIndex ->
@@ -166,12 +157,57 @@ fun GameScreen(navController: NavController, viewModel: GameViewModel) {
                     )
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            ModeChips(
-                current = state.mode,
-                onSelect = viewModel::setMode,
-                modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
-            )
+        }
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            // Schermi larghi e bassi (es. Android Auto, telefono in orizzontale):
+            // colore a sinistra, risposte a destra.
+            if (maxWidth > maxHeight * 1.2f) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = 4.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    colorBoard(Modifier.weight(1f).fillMaxHeight())
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .widthIn(max = 480.dp)
+                            .fillMaxHeight(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        answers(Modifier.weight(1f).fillMaxWidth())
+                        Spacer(Modifier.height(8.dp))
+                        ModeChips(
+                            current = state.mode,
+                            onSelect = viewModel::setMode,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = 4.dp, bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    colorBoard(Modifier.widthIn(max = 480.dp).fillMaxWidth().weight(1f))
+                    Spacer(Modifier.height(16.dp))
+                    answers(Modifier.weight(1.5f).widthIn(max = 480.dp).fillMaxWidth())
+                    Spacer(Modifier.height(12.dp))
+                    ModeChips(
+                        current = state.mode,
+                        onSelect = viewModel::setMode,
+                        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+                    )
+                }
+            }
         }
     }
 }
@@ -238,6 +274,7 @@ private fun AnswerButton(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = colors,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
     ) {
         val fontSize = when (mode) {
             GameMode.Romaji                      -> 18.sp
@@ -283,19 +320,32 @@ fun ModeChips(
     }
 }
 
-private class ColorAudioPlayer(private val context: android.content.Context) {
-    private var player: MediaPlayer? = null
+/**
+ * Precarica tutte le pronunce in un SoundPool: la riproduzione al tap non
+ * blocca il thread UI (MediaPlayer.create decodificava in modo sincrono).
+ */
+private class ColorAudioPlayer(context: android.content.Context) {
+    private val soundPool = SoundPool.Builder()
+        .setMaxStreams(1)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+        )
+        .build()
+    private val soundIds: Map<Int, Int> = colorsData.associate { entry ->
+        entry.audioRes to soundPool.load(context, entry.audioRes, 1)
+    }
+    private var streamId = 0
 
     fun play(audioRes: Int) {
-        release()
-        player = MediaPlayer.create(context, audioRes)?.apply {
-            setOnCompletionListener { release() }
-            start()
-        }
+        val soundId = soundIds[audioRes] ?: return
+        if (streamId != 0) soundPool.stop(streamId)
+        streamId = soundPool.play(soundId, 1f, 1f, 1, 0, 1f)
     }
 
     fun release() {
-        player?.release()
-        player = null
+        soundPool.release()
     }
 }

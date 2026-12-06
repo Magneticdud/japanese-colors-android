@@ -9,7 +9,8 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.JapaneseColors">
+        android:theme="@style/Theme.JapaneseColors"
+        android:appCategory="game">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -20,6 +21,8 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+                <!-- Android Auto: gioco disponibile a veicolo fermo (Android 15+) -->
+                <category android:name="android.intent.category.CAR_LAUNCHER" />
             </intent-filter>
         </activity>
     </application>
