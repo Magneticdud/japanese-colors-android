@@ -54,15 +54,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import it.dandandin.colors.data.ColorEntry
 import it.dandandin.colors.data.GameMode
+import it.dandandin.colors.data.RubySegment
 import it.dandandin.colors.data.colorsData
 import it.dandandin.colors.data.metallicBrush
 import it.dandandin.colors.data.toColor
@@ -219,8 +222,8 @@ private enum class AnswerFeedback {
 
 private fun GameMode.answerLabel(entry: ColorEntry): String = when (this) {
     GameMode.Romaji -> entry.romaji
-    GameMode.Hiragana, GameMode.Katakana -> entry.reading
-    GameMode.Kanji -> entry.kanji
+    GameMode.Kana -> entry.reading
+    GameMode.Furigana, GameMode.Kanji -> entry.kanji
 }
 
 @Composable
@@ -278,15 +281,29 @@ private fun AnswerButton(
     ) {
         val fontSize = when (mode) {
             GameMode.Romaji                      -> 18.sp
-            GameMode.Hiragana, GameMode.Katakana -> 20.sp
-            GameMode.Kanji                       -> 22.sp
+            GameMode.Kana                        -> 20.sp
+            GameMode.Furigana, GameMode.Kanji    -> 22.sp
         }
-        Text(
-            text = mode.answerLabel(entry),
-            fontSize = fontSize,
-            fontWeight = if (mode == GameMode.Kanji) FontWeight.SemiBold else FontWeight.Medium,
-            lineHeight = fontSize * 1.4f,
-        )
+        val fontWeight = if (mode == GameMode.Kanji || mode == GameMode.Furigana) {
+            FontWeight.SemiBold
+        } else {
+            FontWeight.Medium
+        }
+        if (mode == GameMode.Furigana) {
+            FuriganaText(
+                segments = entry.furigana,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                spokenText = entry.kanji,
+            )
+        } else {
+            Text(
+                text = mode.answerLabel(entry),
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                lineHeight = fontSize * 1.4f,
+            )
+        }
         if (feedback != null) {
             Spacer(Modifier.width(8.dp))
             Icon(
@@ -294,6 +311,41 @@ private fun AnswerButton(
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
             )
+        }
+    }
+}
+
+/** Scrittura con kanji e lettura in piccolo sopra ogni kanji. */
+@Composable
+private fun FuriganaText(
+    segments: List<RubySegment>,
+    fontSize: TextUnit,
+    fontWeight: FontWeight,
+    spokenText: String,
+    rubyScale: Float = 0.5f,
+) {
+    val rubySize = fontSize * rubyScale
+    Row(
+        verticalAlignment = Alignment.Bottom,
+        modifier = Modifier.clearAndSetSemantics { contentDescription = spokenText },
+    ) {
+        segments.forEach { segment ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Riga vuota anche sui kana, così tutte le basi restano allineate.
+                Text(
+                    text = segment.reading.orEmpty(),
+                    fontSize = rubySize,
+                    lineHeight = rubySize * 1.2f,
+                    fontWeight = FontWeight.Normal,
+                    maxLines = 1,
+                )
+                Text(
+                    text = segment.base,
+                    fontSize = fontSize,
+                    fontWeight = fontWeight,
+                    lineHeight = fontSize * 1.2f,
+                )
+            }
         }
     }
 }
@@ -310,11 +362,29 @@ fun ModeChips(
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
+        // I nomi sono scritti come la modalità selezionata mostra le risposte.
+        // Altezza fissa: con le furigana l'etichetta è più alta e la riga non deve saltare.
         GameMode.entries.forEach { mode ->
             FilterChip(
                 selected = mode == current,
                 onClick = { onSelect(mode) },
-                label = { Text(mode.label) },
+                label = {
+                    if (current == GameMode.Furigana) {
+                        FuriganaText(
+                            segments = mode.furigana,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            spokenText = mode.romaji,
+                            rubyScale = 0.6f,
+                        )
+                    } else {
+                        Text(
+                            text = mode.labelIn(current),
+                            modifier = Modifier.clearAndSetSemantics { contentDescription = mode.romaji },
+                        )
+                    }
+                },
+                modifier = Modifier.height(44.dp),
             )
         }
     }

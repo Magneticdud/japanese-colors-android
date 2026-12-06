@@ -15,7 +15,7 @@
     <string name="howto_quiz_title">Il quiz</string>
     <string name="howto_quiz_body">Un rettangolo colorato appare sullo schermo. Tocca la parola giapponese che corrisponde al colore mostrato. Accumula una serie rispondendo correttamente.</string>
     <string name="howto_modes_title">Modalità</string>
-    <string name="howto_modes_body">Passa tra Romaji (lettere latine), Hiragana, Katakana e Kanji usando i chip in basso. Inizia con il Romaji se non conosci il giapponese.</string>
+    <string name="howto_modes_body">Scegli come vedere le risposte con i chip in basso. Anche i nomi dei chip cambiano scrittura insieme alla modalità.\n\n• Romaji (ローマ字): in lettere latine (Akai).\n• Kana (仮名): con l\'alfabeto fonetico giapponese, hiragana o katakana a seconda della parola (あかい, ピンク).\n• Furigana (振り仮名): in kanji, con la lettura in piccolo sopra ogni kanji. Ti aiuta a passare dai kana ai kanji.\n• Kanji (漢字): come la scrive normalmente un giapponese (赤い), senza aiuti.\n\nSe non conosci il giapponese, inizia con il Romaji.</string>
     <string name="howto_wrong_title">Risposte sbagliate</string>
     <string name="howto_wrong_body">Se tocchi il pulsante sbagliato, la risposta corretta viene evidenziata così puoi imparare dall\'errore.</string>
     <string name="howto_colors_title">Colori</string>

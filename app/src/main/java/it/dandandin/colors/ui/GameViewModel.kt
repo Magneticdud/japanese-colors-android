@@ -53,8 +53,7 @@ class GameViewModel(private val dataStore: DataStore<Preferences>) : ViewModel()
         viewModelScope.launch {
             val prefs = dataStore.data.first()
             val streak = prefs[STREAK_KEY] ?: 0
-            val modeStr = prefs[MODE_KEY] ?: GameMode.Romaji.name
-            val mode = runCatching { GameMode.valueOf(modeStr) }.getOrDefault(GameMode.Romaji)
+            val mode = GameMode.fromSaved(prefs[MODE_KEY])
             _state.update { it.copy(streak = streak, mode = mode) }
             nextRound()
         }

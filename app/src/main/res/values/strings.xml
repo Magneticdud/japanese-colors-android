@@ -15,7 +15,7 @@
     <string name="howto_quiz_title">The quiz</string>
     <string name="howto_quiz_body">A colored rectangle appears on screen. Tap the Japanese word that matches the color shown. Build a streak by answering correctly.</string>
     <string name="howto_modes_title">Modes</string>
-    <string name="howto_modes_body">Switch between Romaji (Latin letters), Hiragana, Katakana, and Kanji using the chips at the bottom. Start with Romaji if you\'re new to Japanese.</string>
+    <string name="howto_modes_body">Choose how answers are shown with the chips at the bottom. The chip names switch script along with the mode, too.\n\n• Romaji (ローマ字): Latin letters (Akai).\n• Kana (仮名): the Japanese phonetic script, hiragana or katakana depending on the word (あかい, ピンク).\n• Furigana (振り仮名): kanji, with the reading in small letters above each kanji. A bridge from kana to kanji.\n• Kanji (漢字): the way a Japanese speaker normally writes it (赤い), with no help.\n\nIf you\'re new to Japanese, start with Romaji.</string>
     <string name="howto_wrong_title">Wrong answers</string>
     <string name="howto_wrong_body">If you tap the wrong button, the correct answer is highlighted so you can learn from it.</string>
     <string name="howto_colors_title">Colors</string>
