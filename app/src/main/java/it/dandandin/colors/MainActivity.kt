@@ -1,6 +1,7 @@
 package it.dandandin.colors
 
 import android.os.Bundle
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -23,6 +24,8 @@ private val android.content.Context.dataStore: DataStore<Preferences>
         by preferencesDataStore("japanese_colors")
 
 class MainActivity : ComponentActivity() {
+    private val carPalmWorkaround by lazy { CarPalmRejectionWorkaround(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -30,6 +33,15 @@ class MainActivity : ComponentActivity() {
             JapaneseColorsTheme {
                 App(dataStore = dataStore)
             }
+        }
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val processed = carPalmWorkaround.process(ev)
+        return try {
+            super.dispatchTouchEvent(processed)
+        } finally {
+            carPalmWorkaround.recycleIfCopy(ev, processed)
         }
     }
 }
