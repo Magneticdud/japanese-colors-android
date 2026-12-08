@@ -25,7 +25,9 @@ data class ColorEntry(
 
 data class RubySegment(val base: String, val reading: String?)
 
-private val RUBY_REGEX = Regex("""(\p{IsHan}+)\[([^\]]+)]""")
+// Intervalli Han espliciti (々, Estensione A, Ideogrammi unificati): \p{IsHan} manda
+// in crash l'ICU di Android 7 e precedenti (PatternSyntaxException all'avvio).
+private val RUBY_REGEX = Regex("""([々㐀-䶿一-鿿]+)\[([^\]]+)\]""")
 
 fun parseRuby(text: String): List<RubySegment> {
     val out = mutableListOf<RubySegment>()
