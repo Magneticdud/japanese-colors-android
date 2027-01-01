@@ -1,6 +1,20 @@
-# Japanese Colors
+<p align="center">
+  <img src="store-assets/icon512.png" width="128" height="128" alt="Japanese Colors app icon">
+</p>
 
-Android quiz app: a colored rectangle appears, tap the Japanese name that matches. Build a streak.
+<h1 align="center">Japanese Colors</h1>
+
+<p align="center">
+  Match each color to its Japanese name, listen to the pronunciation and build a streak.
+</p>
+
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=it.dandandin.colors"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="200" alt="Get it on Google Play"></a>
+</p>
+
+Japanese Colors first appeared in 2012. [Watch the original trailer on YouTube](https://www.youtube.com/watch?v=YiorTWDFdW0) to see how the quiz looked back then.
+
+Google Play and the Google Play logo are trademarks of Google LLC.
 
 ## Tech stack
 
